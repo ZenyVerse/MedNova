@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// Cloud Firestore security rules for MedNova
+//
+// These rules enforce per‑user privacy for profile data and fine‑grained
+// permissions for chats and appointments.  Only authenticated users may
+// write data, and read access is limited to authorised parties.  A catch‑all
+// deny rule prevents accidental exposure of new collections.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    //--------------------------------------------------------------------
+    // User profiles
+    //--------------------------------------------------------------------
+    // Each user has a single document in the `users` collection whose ID
+    // matches their UID.  Users may read and update their own document and
+    // cannot read or write other users' profiles.  Creating a document for
+    // another user is disallowed.
+    match /users/{userId} {
+      allow create: if isSignedIn() && isCurrentUser(userId);
+      allow read, update, delete: if isSignedIn() && isCurrentUser(userId);
+    }
+
+    //--------------------------------------------------------------------
+    // AI chat messages
+    //--------------------------------------------------------------------
+    // Chat messages are stored in a flat `chats` collection.  Messages are
+    // publicly readable (to support a non‑user‑specific AI assistant), but
+    // only authenticated users may create new messages.  There is no
+    // modification or deletion of existing messages.
+    match /chats/{messageId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+    }
+
+    //--------------------------------------------------------------------
+    // Appointments
+    //--------------------------------------------------------------------
+    // Appointments documents must include `patientId` and `doctorId` fields.
+    // Any authenticated user may create an appointment on their own behalf
+    // (patientId must equal request.auth.uid).  Only the patient or the doctor
+    // involved can read, update or delete the appointment.
+    match /appointments/{appointmentId} {
+      allow create: if isSignedIn() &&
+        request.resource.data.patientId == request.auth.uid;
+      allow read, update, delete: if isSignedIn() &&
+        (resource.data.patientId == request.auth.uid ||
+         resource.data.doctorId == request.auth.uid);
+    }
+
+    //--------------------------------------------------------------------
+    // Catch‑all rule: deny access to all other paths unless explicitly
+    // allowed above.  This prevents accidental exposure of new collections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// -----------------------------------------------------------------------
+// Helper functions
+// -----------------------------------------------------------------------
+function isSignedIn() {
+  return request.auth != null;
+}
+
+function isCurrentUser(userId) {
+  return request.auth.uid == userId;
+}

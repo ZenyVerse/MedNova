@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "150429827411",
+    "project_id": "mednova-147c3",
+    "storage_bucket": "mednova-147c3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:150429827411:android:a363ea188f73e67cdfa1a6",
+        "android_client_info": {
+          "package_name": "com.example.mednova_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMSoDItwHWb-t8vE9HU1FffB6r9VAo7yQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
